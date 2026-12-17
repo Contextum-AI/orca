@@ -37,7 +37,7 @@ function addGoogleAccounts(
 ): void {
   for (const account of accounts) {
     rows.push({
-      key: 'antigravity/' + account.accountId,
+      key: `antigravity/${account.accountId}`,
       provider: 'antigravity',
       label: account.displayName || account.email || undefined,
       active: account.active,
@@ -57,7 +57,9 @@ export function allowanceRows(
   owner: OwnerUsageRateLimits,
   settings: GlobalSettings | null
 ): Allowance[] {
-  if (!owner.owner || owner.remoteUnreachable) return []
+  if (!owner.owner || owner.remoteUnreachable) {
+    return []
+  }
   const state = owner.rateLimits
   const rows: Allowance[] = []
   const remote = owner.remoteOwner && !owner.owner?.wslHostDistro
@@ -102,10 +104,12 @@ export function allowanceRows(
         const source = live?.usageMetadata?.readingAccount
         const matches =
           !source || source.accountId === target.id || source.accountId === target.usageId
-        if (!target.id && !preview && !(target.active && live)) continue
+        if (!target.id && !preview && !(target.active && live)) {
+          continue
+        }
         rows.push({
           provider,
-          key: provider + '/' + (target.id ?? 'default'),
+          key: `${provider}/${target.id ?? 'default'}`,
           label: target.label,
           active: target.active,
           limits: target.active ? (matches ? live : null) : (preview?.rateLimits ?? null)
@@ -124,8 +128,12 @@ export function allowanceRows(
     : (state.antigravityAccounts ?? [])
   addGoogleAccounts(rows, accounts, google ?? null)
   for (const limits of readings) {
-    if (limits.provider === 'claude' || limits.provider === 'codex') continue
-    if (limits === google && accounts.some((account) => account.active)) continue
+    if (limits.provider === 'claude' || limits.provider === 'codex') {
+      continue
+    }
+    if (limits === google && accounts.some((account) => account.active)) {
+      continue
+    }
     rows.push({ provider: limits.provider, key: limits.provider, limits })
   }
   if (!state.cursor) {

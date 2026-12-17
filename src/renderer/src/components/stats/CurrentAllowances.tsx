@@ -25,7 +25,9 @@ export function CurrentAllowances(): React.JSX.Element {
   const rows = allowanceRows(owner, settings)
 
   async function refresh(): Promise<void> {
-    if (busy || !owner.owner) return
+    if (busy || !owner.owner) {
+      return
+    }
     setBusy(true)
     setFailed(false)
     try {
@@ -33,16 +35,15 @@ export function CurrentAllowances(): React.JSX.Element {
       await reload(['claude', 'codex'])
     } catch {
       setFailed(true)
-    } finally {
-      setBusy(false)
     }
+    setBusy(false)
   }
 
   return (
     <section className="mt-4 border-y border-border/60 py-4" aria-busy={busy}>
       <div className="flex items-center justify-between gap-2">
         <h4 className="text-sm font-medium">
-          {t('stats.allowances.current', 'Current allowances')}
+          {t('auto.components.settings.CursorAccountsSection.usageTitle', 'Plan usage')}
           {owner.remoteOwner && (
             <span className="text-muted-foreground"> · {owner.remoteOwner.label}</span>
           )}
@@ -52,22 +53,22 @@ export function CurrentAllowances(): React.JSX.Element {
           size="icon-xs"
           onClick={refresh}
           disabled={busy || !owner.owner}
-          aria-label={t('stats.allowances.refresh', 'Refresh allowances')}
+          aria-label={t(
+            'auto.components.settings.CursorAccountsSection.refreshUsage',
+            'Refresh usage'
+          )}
         >
           <RefreshCw className={busy ? 'size-3.5 animate-spin' : 'size-3.5'} />
         </Button>
       </div>
       {failed || owner.remoteUnreachable ? (
         <p role="alert" className="text-xs text-destructive">
-          {t('stats.allowances.failed', 'Could not refresh allowances for this host.')}
+          {t('auto.components.status.bar.UsageRosterPanel.usageUnavailable', 'Usage unavailable')}
         </p>
       ) : null}
       {rows.length === 0 && !owner.remoteUnreachable && (
         <p className="mt-2 text-xs text-muted-foreground">
-          {t(
-            'stats.allowances.empty',
-            'No readings yet. Check your accounts in Settings or refresh.'
-          )}
+          {t('auto.components.status.bar.UsageRosterPanel.noUsageData', 'No usage data')}
         </p>
       )}
       <div className="grid gap-3 @2xl:grid-cols-2 @5xl:grid-cols-3">
@@ -81,7 +82,7 @@ export function CurrentAllowances(): React.JSX.Element {
                 {label}
                 {active && (
                   <span className="ml-1 text-foreground">
-                    {t('stats.allowances.active', 'Active')}
+                    {t('accounts.directory.active', 'Active')}
                   </span>
                 )}
               </span>
@@ -92,7 +93,7 @@ export function CurrentAllowances(): React.JSX.Element {
             ) : (
               <div className="text-xs">
                 {getProviderDisplayName(provider)} ·{' '}
-                {t('auto.components.status.bar.UsageRosterPanel.notChecked', 'Not checked')}
+                {t('auto.components.status.bar.UsageRosterPanel.notChecked', 'No reading yet')}
               </div>
             )}
           </article>
