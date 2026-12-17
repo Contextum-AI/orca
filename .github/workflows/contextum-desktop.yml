@@ -2,8 +2,11 @@ name: Contextum desktop build
 on:
   push:
     branches: [contextum/build-windows-x64]
-    paths: [.github/workflows/contextum-desktop.yml]
   workflow_dispatch:
+
+concurrency:
+  group: contextum-windows-x64
+  cancel-in-progress: true
 
 permissions:
   contents: read
