@@ -10,9 +10,16 @@ concurrency:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
+  server:
+    if: github.repository == 'Contextum-AI/orca'
+    uses: ./.github/workflows/qualified-orcad-template.yml
+    with:
+      ref: ${{ github.sha }}
   package:
+    needs: server
     if: github.repository == 'Contextum-AI/orca'
     runs-on: windows-2022
     timeout-minutes: 60
@@ -40,17 +47,27 @@ jobs:
         with:
           native-runtime: electron
           node-version: ${{ steps.deps.outputs.node-version }}
+      - name: Download qualified SSH server template
+        uses: actions/download-artifact@v8
+        with:
+          name: orcad-template
+          path: out/orcad-template
       - name: Package unpacked application
         env:
+          ORCA_REQUIRE_ORCAD_TEMPLATE: '1'
           ORCA_REUSE_PREPARED_NATIVE_RUNTIME: '1'
         run: pnpm exec electron-builder --config config/electron-builder.config.cjs --win --x64 --dir --publish never
+      - name: Verify packaged SSH server including Linux ARM64
+        shell: bash
+        run: |
+          node -e "const t = require('./src/shared/node-runtime/node-runtime-pin.ts').ORCAD_TEMPLATE_TARGETS; if (!t.includes('linux-arm64-glibc')) throw Error('Missing Linux ARM64 target'); require('./config/scripts/orcad-distribution/template/verify-packaged-orcad-template.cjs').verifyPackagedOrcadTemplate('dist/win-unpacked/resources'); console.log('Verified packaged targets:', t.join(', '))"
       - name: Check packaged terminal
         run: pnpm run smoke:windows-pty-native-capability -- --exe=dist/win-unpacked/Orca.exe
       - name: Check packaged CLI
         run: node config/scripts/desktop-distribution/runtime-verification/smoke-packaged-cli.mjs --app-dir=dist/win-unpacked
       - uses: actions/upload-artifact@v7
         with:
-          name: Orca-Contextum-Windows-x64-${{ github.sha }}
+          name: Orca-Contextum-Windows-x64-SSH-${{ github.sha }}
           path: dist/win-unpacked/
           include-hidden-files: true
           if-no-files-found: error
